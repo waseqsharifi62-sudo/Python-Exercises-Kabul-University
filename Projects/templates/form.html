@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} {{ cfg.singular }}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ 'Edit' if editing else 'Add' }} {{ cfg.singular }}</h2>
+
+<form method="post" class="card card-body" novalidate>
+  <div class="row g-3">
+    {% for f in fields %}
+      {% set val = values.get(f.name) if values.get(f.name) is not none else '' %}
+      <div class="col-md-{{ 12 if f.type == 'textarea' else 6 }}">
+        <label class="form-label" for="{{ f.name }}">
+          {{ f.label }}{% if f.required %} <span class="text-danger">*</span>{% endif %}
+        </label>
+
+        {% if f.type == 'select' %}
+          <select class="form-select" id="{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }}>
+            <option value="">-- {{ 'Select' if f.required else 'None' }} --</option>
+            {% for v, l in f.options %}
+              <option value="{{ v }}" {{ 'selected' if val|string == v|string }}>{{ l }}</option>
+            {% endfor %}
+          </select>
+
+        {% elif f.type == 'textarea' %}
+          <textarea class="form-control" id="{{ f.name }}" name="{{ f.name }}" rows="3">{{ val }}</textarea>
+
+        {% else %}
+          <input class="form-control" id="{{ f.name }}" name="{{ f.name }}"
+                 type="{{ f.html_type }}" value="{{ val }}"
+                 {% if f.type == 'int' %}step="1"{% elif f.type == 'float' %}step="any"{% endif %}
+                 {% if f.min is defined %}min="{{ f.min }}"{% endif %}
+                 {% if f.max is defined %}max="{{ f.max }}"{% endif %}
+                 {{ 'required' if f.required }}>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="mt-4">
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('list_items', entity=entity) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
