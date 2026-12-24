@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h2 class="mb-4">Reports</h2>
+
+<h5>Vehicle Performance</h5>
+<div class="card mb-4"><div class="table-responsive">
+<table class="table table-sm table-striped mb-0">
+  <thead class="table-dark"><tr>
+    <th>Plate</th><th>Vehicle</th><th>Completed Trips</th><th>Distance (km)</th>
+    <th>Fuel (L)</th><th>L/100km</th><th>Fuel Cost</th><th>Revenue</th><th>Profit</th></tr></thead>
+  <tbody>
+  {% for v in vehicles %}
+    <tr><td>{{ v.plate_number }}</td><td>{{ v.vehicle }}</td><td>{{ v.trips }}</td>
+        <td>{{ v.distance_km|show }}</td><td>{{ v.liters|show }}</td><td>{{ v.l_per_100km|show }}</td>
+        <td>{{ v.fuel_cost|show }}</td><td>{{ v.revenue|show }}</td>
+        <td class="fw-bold text-{{ 'success' if v.profit >= 0 else 'danger' }}">{{ v.profit|show }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h5>Driver Performance</h5>
+    <div class="card"><table class="table table-sm table-striped mb-0">
+      <thead class="table-dark"><tr><th>Driver</th><th>Trips</th><th>Distance (km)</th><th>Revenue</th></tr></thead>
+      <tbody>{% for d in drivers %}
+        <tr><td>{{ d.full_name }}</td><td>{{ d.trips }}</td><td>{{ d.distance_km|show }}</td><td>{{ d.revenue|show }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="col-lg-6">
+    <h5>Route Performance</h5>
+    <div class="card"><table class="table table-sm table-striped mb-0">
+      <thead class="table-dark"><tr><th>Route</th><th>Trips</th><th>Avg Load (kg)</th><th>Revenue</th></tr></thead>
+      <tbody>{% for r in routes %}
+        <tr><td>{{ r.name }}</td><td>{{ r.trips }}</td><td>{{ r.avg_load_kg|show }}</td><td>{{ r.revenue|show }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="col-lg-6">
+    <h5>Monthly Fuel Expenses</h5>
+    <div class="card"><table class="table table-sm table-striped mb-0">
+      <thead class="table-dark"><tr><th>Month</th><th>Liters</th><th>Cost</th></tr></thead>
+      <tbody>{% for m in monthly %}
+        <tr><td>{{ m.month }}</td><td>{{ m.liters|show }}</td><td>{{ m.cost|show }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted text-center">No data</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}
