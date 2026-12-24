@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row g-3 mb-4">
+  {% macro card(label, value, sub='', color='primary') %}
+  <div class="col-6 col-lg-3">
+    <div class="card border-{{ color }} h-100">
+      <div class="card-body">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="fs-3 fw-bold text-{{ color }}">{{ value }}</div>
+        <div class="small text-muted">{{ sub }}</div>
+      </div>
+    </div>
+  </div>
+  {% endmacro %}
+  {{ card('Vehicles', stats.vehicles, stats.available ~ ' available') }}
+  {{ card('Active Drivers', stats.drivers, '', 'success') }}
+  {{ card('Routes', stats.routes, '', 'info') }}
+  {{ card('Trips', stats.trips, stats.active_trips ~ ' in progress', 'secondary') }}
+  {{ card('Revenue (completed)', '{:,.2f}'.format(stats.revenue), '', 'success') }}
+  {{ card('Fuel Cost', '{:,.2f}'.format(stats.fuel_cost), '', 'danger') }}
+  {{ card('Net (Revenue − Fuel)', '{:,.2f}'.format(stats.net), '', 'dark') }}
+  <div class="col-6 col-lg-3">
+    <div class="card h-100"><div class="card-body">
+      <div class="text-muted small mb-2">Trips by status</div>
+      {% for s in status_counts %}
+        <span class="badge text-bg-{{ badge(s.status) }} me-1">{{ s.status }}: {{ s.n }}</span>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header fw-bold">Recent Trips</div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead><tr><th>#</th><th>Vehicle</th><th>Driver</th><th>Route</th><th>Start</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for t in recent %}
+            <tr><td>{{ t.id }}</td><td>{{ t.vehicle }}</td><td>{{ t.driver }}</td><td>{{ t.route }}</td>
+                <td>{{ t.start_time|show }}</td>
+                <td><span class="badge text-bg-{{ badge(t.status) }}">{{ t.status }}</span></td></tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted">No trips yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header fw-bold">⚠ Licenses expiring ≤ 30 days</div>
+      <ul class="list-group list-group-flush">
+        {% for d in expiring %}
+          <li class="list-group-item d-flex justify-content-between">
+            {{ d.full_name }}
+            <span class="badge text-bg-{{ 'danger' if d.license_expiry < today else 'warning' }}">{{ d.license_expiry }}</span>
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted">None 🎉</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
