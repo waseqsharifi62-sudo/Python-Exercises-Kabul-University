@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h2 class="mb-0">{{ cfg.title }} <span class="badge text-bg-secondary fs-6">{{ rows|length }}</span></h2>
+  <div class="d-flex gap-2">
+    <form method="get" class="d-flex gap-2">
+      <input class="form-control" name="q" value="{{ q }}" placeholder="Search...">
+      <button class="btn btn-outline-primary">Search</button>
+      {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('list_items', entity=entity) }}">Clear</a>{% endif %}
+    </form>
+    <a class="btn btn-outline-secondary" href="{{ url_for('export_csv', entity=entity) }}">Export CSV</a>
+    <a class="btn btn-primary" href="{{ url_for('form_view', entity=entity) }}">+ Add {{ cfg.singular }}</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover table-striped align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          {% for key, label in cfg.columns %}<th>{{ label }}</th>{% endfor %}
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          {% for key, label in cfg.columns %}
+            <td>
+              {% if key == 'status' %}
+                <span class="badge text-bg-{{ badge(row[key]) }}">{{ row[key] }}</span>
+              {% else %}{{ row[key]|show }}{% endif %}
+            </td>
+          {% endfor %}
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary"
+               href="{{ url_for('form_view', entity=entity, item_id=row.id) }}">Edit</a>
+            <form method="post" class="d-inline"
+                  action="{{ url_for('delete_item', entity=entity, item_id=row.id) }}"
+                  onsubmit="return confirm('Delete this record?');">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="{{ cfg.columns|length + 1 }}" class="text-center text-muted py-4">No records found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
